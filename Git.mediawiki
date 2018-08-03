@@ -1,0 +1,381 @@
+=Installing=
+==Install Latest Git on macOS==
+Xcode comes with an older version of Apple git version 2.3.2
+# Download latest macOS Git from: https://git-scm.com/downloads
+# Open a new shell to verify new version installed:
+ git --version
+
+==Git Credential Manager==
+
+===Git Credential Manager for Mac and Linux===
+* https://github.com/Microsoft/Git-Credential-Manager-for-Mac-and-Linux
+** https://github.com/Microsoft/Git-Credential-Manager-for-Mac-and-Linux/blob/master/Install.md
+ brew update
+ brew install git-credential-manager
+ git-credential-manager install
+
+===Windows===
+* https://github.com/Microsoft/Git-Credential-Manager-for-Windows
+
+=Checkout A Repository=
+Example:
+ cd myProjects
+ git clone https://subsite.visualstudio.com/DefaultCollection/_git/field-planner-mobile
+ cd field-planner-mobile
+
+Check status:
+ git status
+
+Commit all changed files:
+ git commit -am "Update to using latest libs"
+
+Determine what the remote connection is called:
+   $git remote -v
+   origin	https://subsite.visualstudio.com/DefaultCollection/_git/field-planner-mobile (fetch)
+   origin	https://subsite.visualstudio.com/DefaultCollection/_git/field-planner-mobile (push)
+
+Pull down all data from remote project that you don’t have yet:
+  $ git fetch [remote-name]
+
+Push all local commits to the remote Visual Studio repo
+  git push origin master
+
+=Move a Local Project to VSStudio=
+You have a project on your local system that you want to push up to 
+[https://subsite.visualstudio.com Microsoft Visual Studio Team Services ]
+
+# https://subsite.visualstudio.com
+# New project
+#* Project Name:  my-project
+#*  Process template: Scrum ( I guess ?? )
+#* Version control: Git
+
+ cd my-project
+ git init
+ git add .
+ git commit -am "My project"
+ git remote add origin https://subsite.visualstudio.com/DefaultCollection/_git/my-project
+ git push -u origin --all
+
+Display README.md on VSTeam project page:
+* [[File:Add-README-md.png|300px]]
+
+=Move Project From SVN to Git=
+* https://git-scm.com/book/en/v2/Git-and-Other-Systems-Migrating-to-Git
+
+Make a users.txt file:
+# Go to working directory and enter command
+  svn log --xml | grep author | sort -u | \
+  perl -pe 's/.*>(.*?)<.>
+
+File: users.txt
+<pre>
+bschrock = Brian Schrock
+edward3 = Ed Sutton
+jason.macdonald = Jason MacDonald
+jason6616 = Jason MacDonald
+</pre>
+
+ git svn clone http://subsitedesign/svn/design/Projects/Tracking/TSR/branches/tsr-mobile/ \
+ --authors-file=users.txt --no-metadata -s tsr-mobile
+
+==SVN Dump==
+Use '''svnadmin dump''' and '''svndumpfilter''' to extract the desired project folder you want out of the desired Subsite SVN repoitory
+
+ svnadmin dump C:\SVN\design C:\svn-dump\design\design.dump
+ svndumpfilter include Projects/Tracking/TSR/branches/tsr-mobile < C:\svn-dump\design\design.dump > tsr-mobile.dump
+
+
+This looks better:
+
+* http://stackoverflow.com/questions/20193003/git-clone-svn-to-split-folders-into-separate-git-repositories
+
+# Create a svn repository dump file for later processing:
+#* svnadmin dump /svn/old_repo > /tmp/svn/repository.dump
+# Use svndumpfilter to split dump file into separate dumps:
+<pre>svndumpfilter include /trunk/scr/folder1
+  --drop-empty-revs
+  --renumber-revs
+  --preserve-revprops
+< /tmp/svn/repository.dump > /tmp/svn/dump/folder1.dump
+</pre>
+
+# Create new empty svn repository
+#* svnadmin create /tmp/svn/repos/folder1
+# Create root dir insde new empty svn repository. This is very important! I missed that step and almost gone mad due to some unclear svnadmin erros:
+#* svn mkdir file:///tmp/svn/repos/folder1/trunk/src/folder1 --parents -m "Go"
+# Load new dump into empty svn repository:
+#* svnadmin load /tmp/svn/repos/folder1 < /tmp/svn/dump/folder1.dump
+# Now some git magic. Note the -T arg - it's very handy. I used this to make my life easier and make folder1 a root for git repo. If I didn't do that, I'd end up with a git repo structure like this: trunk/src/folder1/* (that is what I had initially in my svn repo). And I wanted to just have the folder1 as a root:
+
+ git svn clone -T /trunk/src/folder1 file:///tmp/svn/repos/folder1 /new/path/folder1
+
+==Tag==
+Example: Create a tag and push the tag to the remote
+ git tag -a v0.6 -m "0.6 - Add database support"
+ git push -u origin v0.6
+
+Display tag:
+ git  tag
+ v0.6
+
+Git most recent tag ( Use tag, for example v0.6 as version info Major: 0 & Minor: 6 )
+ git describe --tags --always --dirty
+ v0.1-dirty
+
+===Tags are Local===
+By default, the git push command doesn’t transfer tags to remote servers.
+
+ git tag -a v0.6 -m "0.6 - Add database support"
+ git push -u origin v0.6
+ # Or to push all new tags that remote is missing, use "--tags" option
+ git push -u origin --tags
+
+===Delete a Tag===
+ git tag -d v1.5
+ git push origin :refs/tags/v1.5
+
+==Commit Count==
+Use the commit count as the build number or pseudo-SVN-revision-number.
+
+This requires you always build releases from same branch ( which is not unreasonable )/
+ # On iOS assign to CFBundleVersion
+ GIT_COMMIT_COUNT=$(${GIT} rev-list HEAD | wc -l | tr -d ' ')
+
+==Branches==
+<pre>
+git clone https://subsite.visualstudio.com/DefaultCollection/_git/tsr-mobile tsr-mobile-3.1.4151-ios-multi-file-transfer/source
+cd tsr-mobile-3.1.4151-ios-multi-file-transfer/source
+git branch -a
+* master
+  remotes/origin/3.1.4151
+  remotes/origin/3.1.4151-ios-multi-file-transfer
+  remotes/origin/HEAD -> origin/master
+  remotes/origin/master
+
+git checkout 3.1.4151-ios-multi-file-transfer
+Branch 3.1.4151-ios-multi-file-transfer set up to track remote branch 3.1.4151-ios-multi-file-transfer from origin.
+Switched to a new branch '3.1.4151-ios-multi-file-transfer'
+
+git branch
+* 3.1.4151-ios-multi-file-transfer
+  master
+
+</pre>
+
+===Create a Local Branch===
+Create the branch on your local machine and switch in this branch :
+ git checkout -b [name_of_your_new_branch]
+Change working branch :
+ git checkout [name_of_your_new_branch]
+Push the branch on github :
+ git push origin [name_of_your_new_branch]
+
+===Push Local Branch to Remote===
+Create a new branch:
+ git checkout -b feature_branch_name
+ # Edit, add and commit your files.
+ # Push your branch to the remote repository:
+ git push -u origin feature_branch_name
+
+==Git on a USB or a Network Share==
+Get the path to a mounted USB or network share and open a terminal there
+  /Volumes/archive
+  mkdir git
+  cd git
+  git init --bare field-scout-bluetooth/
+
+Push an existing repo to it:
+ cd /path/to/my/git/project
+  git remote add nas file:///Volumes/archive/git/field-scout-bluetooth
+  git push nas master
+Subsequently you can just
+  git push nas
+
+Clone it:
+ cp /path/to/clone/project
+ git clone file:///Volumes/archive/git/field-scout-bluetooth
+
+=Usage Tips=
+==.gitignore==
+* Located in project root.
+* Keep in version control
+
+===Ignore Folders Except One===
+https://stackoverflow.com/questions/5533050/gitignore-exclude-folder-but-include-specific-subfolder
+
+You have to “unignore” every parent directory of anything that you want to “unignore”. 
+
+Usually you end up writing rules for this situation in '''pairs''': 
+# ignore everything in a directory,
+# but not some certain subdirectory.
+
+<pre>
+# you can skip this first one if it is not already excluded by prior patterns
+!node_modules/
+
+node_modules/*
+!node_modules/react-native-bluetooth-io/
+</pre>
+
+==Changelog==
+
+ git log --oneline --decorate
+ 9c0592c (HEAD -> master, origin/master, origin/HEAD) Add option for GIT_COMMIT_HASH
+ 951f2dc (bb/master) Remove dead code renderFooter.  Fix <ActivityIndicator> usage for Android
+ 15f0fd4 Bug 1300 - Add waypoint elevation display to map markers, waypoint details, and PDF waypoint list
+ ...
+
+ # April 1, 2018 to July 1, 2018
+ git log --since=4/1/2018 --until=7/1/2018 --no-merges --format=%B
+ Bug 1236 - Pipe #1 logged at distance 0 depth 1'11'' incorrectly plots above the terrain curve
+ Bug 1291 - Cleanup files created after View PDF
+ ...
+
+Displays date of each commit:
+<pre>
+git log --since=4/1/2018 --until=7/1/2018 --no-merges  --pretty=format:"%h%x09%an%x09%ad%x09%s" > change-log.txt
+eb8816f Edward Sutton   Tue Jun 26 16:38:44 2018 -0500  Bug 1309 - [Android 8.0] Send Mail action displays "No mail account" with GMail installed
+3b723ea Edward Sutton   Tue Jun 26 10:43:54 2018 -0500  Bug 1310 - [Android 8.0] Open with Google Earth crash app
+</pre>
+
+===Changelog Between Branches===
+List branches to find desired release branches.
+<pre>
+git branch -a
+* master
+  remotes/origin/1.6.485
+  remotes/origin/1.6.522
+  remotes/origin/HEAD -> origin/master
+</pre>
+
+Dump the log:
+<pre>
+git log remotes/origin/1.6.485..remotes/origin/1.6.522 --no-merges  --pretty=format:"%h%x09%an%x09%ad%x09%s"
+</pre>
+
+===Changelog Between Branch and Head===
+Use remotes/origin/HEAD since release builds are pulled from the remote:
+ git log remotes/origin/1.6.522..remotes/origin/HEAD --no-merges  --pretty=format:"%h%x09%an%x09%ad%x09%s"
+
+==diff==
+
+===diff local file with remote===
+ git diff origin/master -- app/components/MenuGpsOptions.js
+
+==Display File As It Appeared On a Specific Date==
+ git show HEAD@{2016-01-6}:./main.cpp
+
+==Display commit hash==
+ git rev-parse HEAD
+ 951f2dc22f63c7c4d4ff9742647e09e5a7e746d7
+
+==logs==
+===List Logs Since Date===
+  git log --date=local --name-status --since="2017-11-05"
+  git log --date=local --since="2017-11-05"
+  git log --date=local --after="2017-11-05"
+
+===File Logs, Show, and Revert to Older Commit===
+Find where you went wrong:
+ git log app/components/MenuBluetoothConnect.ios.js
+Show the file you think is good. Notice colon after hash.
+ git show 2facd19dc54aeefc97b9b5c44f98260a2ffd9b39:app/components/MenuBluetoothConnect.ios.js
+Revert to it
+ git checkout 2facd19dc54aeefc97b9b5c44f98260a2ffd9b39 -- app/components/MenuBluetoothConnect.ios.js
+
+==Revert to a Previous Commit==
+<pre>
+# Reset the index and working tree to the desired tree
+# Ensure you have no uncommitted changes that you want to keep
+git reset --hard 56e05fced
+
+# Move the branch pointer back to the previous HEAD
+git reset --soft HEAD@{1}
+
+git commit -m "Revert to 56e05fced"
+</pre>
+
+Roll back a file:
+ git checkout 676dba30e91aaa4b1b49e93f4d5718371cda9819 -- ios/FieldScout/AppDelegate.m
+
+==Undo Deleted File Before Commit==
+To undo a git rm command use:
+ git checkout HEAD -- path/to/filename
+
+==Undo Last Commit==
+For example, you did a '''git commit -am''' when you intended to do a '''git commit -m'''
+
+This will undo the commit while restoring the changes to your working folder you accidentally commiyted
+  git reset --soft HEAD~1
+
+If you want to git rid of the changes, then think twice and:
+ git reset --hard HEAD~1
+
+==Undo Added File or Folder Before Commit==
+ git reset path/to/file/or/folder
+
+== Revert added file without losing changes to file==
+ get reset -- path/to/file
+
+==Remotes==
+===Add Remote===
+ git remote add origin https://github.com/user/repo.git
+ git remote add myRepo https://github.com/user/repo.git
+
+===List remotes===
+ git remote -v
+ origin	https://github.com/user/repo.git 
+ myRepo	https://github.com/user/repo.git
+
+===Push===
+Push it up to the remote
+ git push origin master
+
+
+==Checkin Work On a New Branch==
+If too many changes may be too risky, commit to a new branch:
+ git checkout -b upgrading-to-rn-0-46-4
+ # git add desired files or use -am to commit them all
+ git commit -am "Upgrade to rn 0.46.4 and FlatList"
+ # Save to remote
+ git push origin upgrading-to-rn-0-46-4
+
+==A successful Git branching model==
+These two articles seem to use same model and are easy to follow:
+* [https://www.digitalocean.com/community/tutorials/how-to-use-git-branches How To Use Git Branches]
+* [https://nvie.com/posts/a-successful-git-branching-model/? A successful Git branching model]
+<pre>
+git clone https://subsite.visualstudio.com/DefaultCollection/_git/tsr-mobile source
+cd source
+git branch -a
+  remotes/origin/3.1.4151
+  remotes/origin/master
+git checkout -b add-sw-subsite-io-product-api
+Switched to a new branch 'add-sw-subsite-io-product-api'
+# Edit README.md
+git commit README.md -m "Fix API docs"
+# merge branch to master
+git checkout master
+git merge --no-ff add-sw-subsite-io-product-api
+git push
+</pre>
+
+==Delete Unused Remote Branches==
+<pre>
+git branch -a
+* master
+  restore-v18-embedded-firmware-files
+  remotes/origin/3.1.4151
+  remotes/origin/3.1.4352
+  remotes/origin/bug-fix-1255-mail-button-broken
+  remotes/origin/master
+
+ git push origin --delete bug-fix-1255-mail-button-broken --dry-run
+ git push origin --delete bug-fix-1255-mail-button-broken 
+</pre>
+Note: Local branches are totally separate from remote branches
+
+=Reference:=
+* http://rogerdudler.github.io/git-guide/
+* [http://nvie.com/posts/a-successful-git-branching-model/ A successful Git branching model] - By Vincent Driessen
