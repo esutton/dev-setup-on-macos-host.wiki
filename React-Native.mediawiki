@@ -1,5 +1,6 @@
 * For small one guy development teams, cross-platform development is too expensive.
-** It is difficult hard to be an expert Android and iOS native developer
+** You need at least two guys; an Android and an iOS guy
+* Developers that are good at both native Android and iOS development and UI are hard to find.
 
 ==Xamarin vs React Native==
 Neither Xamarin or React Native.
