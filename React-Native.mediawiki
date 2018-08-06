@@ -1,0 +1,47 @@
+* For small one guy development teams, cross-platform development is too expensive.
+** It is difficult hard to be an expert Android and iOS native developer
+
+==Xamarin vs React Native==
+Neither Xamarin or React Native.
+
+* Xamarin was purchased by Microsoft in 2016
+**  Before that it was SLOWLY being built by engineers that created Mono 
+**  Xamarin 2.0 was released in 2013
+** Xamarin 3.0 with forms arrived May 2014 
+
+* React Native started as am internal Facebook’s in the summer of 2013
+* React Native public preview was in January of 2015
+
+Users of React Native:
+* Microsoft has rewritten pieces of Office 365 in React Native and React for the web-app version of Offcie 365 that runs in your browser
+* Microsoft has rewritten Skype in React Native for release soon soon.
+** Supports Android, iOS, and Windows
+* Microsoft has created React Native module to access the complete UWP
+* https://facebook.github.io/react-native/showcase.html
+
+Takeaways: 
+* There are zero examples of flagship apps being developed in Xamarin by large companies such as Microsoft, Facebook, InstaGram, Pinterest, Skype, Tesla, Uber, Discord, or Wal-Mart
+* Microsoft is NOT using Xamarin to build either Office 365 or Skype 
+* Microsoft is NOT using Xamarin to build *any* flagship apps I can find.
+* Microsoft seems to use Xamarin for small "garage apps" built by Interns
+
+====The "Best" Development Framework==
+There is no such thing.
+
+These "shiny new" frameworks were all the most conservative and "the best framework" for a few years each.
+
+* Window C API app development
+* Microsoft MFC C++ app development
+* Microsoft C++ ATL COM development
+* Microsoft VBA app development
+* Microsoft .NET C# Windows Forms .NET 1.0 and 2.0
+* Microsoft .NET C# Windows XAML development
+
+
+Mobile development probably changes even faster.  
+
+
+===Electron===
+A JS based desktop cross-platform framework supporting Windows, Linux, and macOS.
+
+* Microsoft Visual Code appears to be positioned to Microsoft cross-plaform development tool
